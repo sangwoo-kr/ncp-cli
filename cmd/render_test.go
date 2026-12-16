@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/psw7205/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
 )
 
 // 사람용 출력은 CI·스크립트가 읽을 수 있는 표면이라 함부로 바꾸지 않는다. 렌더러를 HTTP 와

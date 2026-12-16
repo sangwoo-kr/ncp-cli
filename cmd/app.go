@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/psw7205/ncp-cli/internal/api"
-	"github.com/psw7205/ncp-cli/internal/config"
-	"github.com/psw7205/ncp-cli/internal/output"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/config"
+	"github.com/sangwoo-kr/ncp-cli/internal/output"
 )
 
 // App 은 커맨드들이 공유하는 상태 한 벌이다. package-level 변수를 두지 않기 위해 커맨드

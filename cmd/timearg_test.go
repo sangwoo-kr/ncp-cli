@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/psw7205/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
 )
 
 var argNow = time.Date(2026, 10, 7, 8, 0, 0, 123e6, time.UTC)

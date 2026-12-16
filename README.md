@@ -19,7 +19,7 @@ Across NCP services, every `*.apigw.ntruss.com` endpoint shares a single HMAC-SH
 ## Installation
 
 ```sh
-go install github.com/psw7205/ncp-cli@latest   # install into $GOBIN (binary: ncp-cli)
+go install github.com/sangwoo-kr/ncp-cli@latest   # install into $GOBIN (binary: ncp-cli)
 # Or build from a local clone as `ncp`:
 go build -o ncp .
 ```
@@ -31,7 +31,7 @@ Requires Go 1.25+. The only external dependency is [`github.com/spf13/cobra`](ht
 `skills/ncp-cli/` teaches coding agents (Claude Code, Codex CLI, etc.) to use `ncp` instead of guessing AWS CLI commands on NCP tasks.
 
 ```sh
-npx skills add psw7205/ncp-cli -g --all
+npx skills add sangwoo-kr/ncp-cli -g --all
 # Or from a local clone (re-run after editing the skill):
 npx skills add . -g --all
 ```

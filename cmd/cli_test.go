@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/psw7205/ncp-cli/internal/config"
+	"github.com/sangwoo-kr/ncp-cli/internal/config"
 )
 
 // stdin 경로. argv 로 넘긴 값은 셸 히스토리와 같은 호스트의 `ps` 출력에 남으므로, 시크릿

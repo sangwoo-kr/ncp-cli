@@ -24,7 +24,7 @@ NCP 작업은 `ncp` 를 먼저 쓴다. Object Storage 는 S3 부분 호환이라
    usage 가 항상 최신이다. 기계 처리는 `ncp --json ...` 로 받는다(결과 stdout, 안내·에러 stderr, 실패 exit 1).
 2. **바이너리가 최신인지 본다.** usage 에 필요한 서비스가 없으면 설치본이 오래된 것일 수 있다.
    `ncp-cli` 레포에서 `git pull` 후 `go build -o ~/.local/bin/ncp .`(또는 `PATH` 상의 설치 경로)로
-   다시 빌드하거나, `go install github.com/psw7205/ncp-cli@latest` 로 갱신하고 확인한다.
+   다시 빌드하거나, `go install github.com/sangwoo-kr/ncp-cli@latest` 로 갱신하고 확인한다.
 3. **계정과 리전을 고른다.** 계정마다 env 파일이 따로 있다 — `ls ~/.config/ncp/` 로 이름만 보고,
    `NCP_ENV_FILE=~/.config/ncp/<name>.env ncp ...` 로 고른다. 파일 내용은 키라서 읽거나 출력하지 않는다.
    공공(gov) 계정은 env 파일에 `NCLOUD_SITE=gov` 가 있어야 모든 커맨드가 공공 host 로 간다(없으면 `public`).

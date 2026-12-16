@@ -17,7 +17,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/psw7205/ncp-cli/cmd"
+	"github.com/sangwoo-kr/ncp-cli/cmd"
 )
 
 func main() {

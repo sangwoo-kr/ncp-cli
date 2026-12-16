@@ -16,7 +16,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/psw7205/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
 )
 
 func (a *App) objectStorage() (*api.ObjectStorage, error) {

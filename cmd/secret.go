@@ -10,7 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/psw7205/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
 )
 
 // secret 엔드포인트 파싱은 커맨드 실행 시점에 한다. 초기화 시점에 하면 usage 와 무관한

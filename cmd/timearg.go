@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/psw7205/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
 )
 
 var relativeTime = regexp.MustCompile(`^(\d+)([hd])$`)

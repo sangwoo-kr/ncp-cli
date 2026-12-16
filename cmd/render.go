@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/psw7205/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
 )
 
 // rows 는 키를 고정 폭으로 패딩한 `key   value` 형태의 상세 출력이다. 패딩 폭은 서비스마다

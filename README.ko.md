@@ -18,7 +18,7 @@ stdlib 로, NCP 가 문서화한 오퍼레이션만 부른다.
 ## 설치
 
 ```sh
-go install github.com/psw7205/ncp-cli@latest   # $GOBIN 에 설치 (바이너리명: ncp-cli)
+go install github.com/sangwoo-kr/ncp-cli@latest   # $GOBIN 에 설치 (바이너리명: ncp-cli)
 # 또는 로컬 클론에서 `ncp` 이름으로 빌드:
 go build -o ncp .
 ```
@@ -31,7 +31,7 @@ Go 1.25+. 외부 의존성은 Cobra 하나다.
 스킬이다. GitHub에서 바로 설치하거나 레포 루트에서 전역 설치한다. 설치본은 복사본이라 스킬을 고치면 다시 실행한다.
 
 ```sh
-npx skills add psw7205/ncp-cli -g --all
+npx skills add sangwoo-kr/ncp-cli -g --all
 # 또는 로컬 클론에서:
 npx skills add . -g --all
 ```

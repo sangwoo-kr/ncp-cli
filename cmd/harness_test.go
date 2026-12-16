@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/psw7205/ncp-cli/internal/config"
+	"github.com/sangwoo-kr/ncp-cli/internal/config"
 )
 
 // isolate 는 개발 머신의 설정 파일·셸 키를 테스트에서 떼어낸다. 빈 파일을 명시 지정해

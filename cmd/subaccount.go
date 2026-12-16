@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/psw7205/ncp-cli/internal/api"
+	"github.com/sangwoo-kr/ncp-cli/internal/api"
 )
 
 // 커맨드 등록 순서가 usage 트리와 `usage: ncp subaccount <a | b>` 에 그대로 노출된다.
