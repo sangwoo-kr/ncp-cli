@@ -21,7 +21,7 @@ type roundTripFunc func(*http.Request) (*http.Response, error)
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 // stubAPI 는 api.Client 가 쓰는 http.DefaultTransport 를 바꿔 준비된 응답("METHOD path" → 본문)을 준다.
-// 준비하지 않은 요청은 실패다. 보낸 요청의 "METHOD path 본문" 을 순서대로 돌려준다.
+// 전역을 바꾸므로 t.Parallel 과 함께 쓰지 않는다. 준비하지 않은 요청은 실패다. 보낸 요청의 "METHOD path 본문" 을 순서대로 돌려준다.
 func stubAPI(t *testing.T, responses map[string]string) *[]string {
 	t.Helper()
 	isolate(t)

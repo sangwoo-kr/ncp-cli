@@ -68,6 +68,9 @@ NCP 작업은 `ncp` 를 먼저 쓴다. Object Storage 는 S3 부분 호환이라
 - **`SEND_BLOCK_ADDRESS` 는 앞선 영구 실패로 차단된 주소다.** 계정의 모든 프로젝트에 적용되고 기본 7일 유지된다.
   해제는 콘솔에서만 된다. 없는 주소로 시험 발송하지 않는다.
 - **SENS 발신 도메인 등록과 SPF·DKIM 인증은 콘솔 작업이다.** API 가 없으니 사용자에게 안내한다.
+- **SENS 프로젝트를 만들거나 고친 뒤에는 `mail=` 값을 확인한다.** 생성·수정 문서에 `useMail` 이 없어 서버가 무시할 수
+  있다. stderr 에 `useMail` 경고가 뜨면 메일이 꺼졌을 수 있으니 `sens project-get` 으로 보고 콘솔에서 켜게 안내한다.
+- **SENS 의 403 은 권한 부족과 틀린 id 를 구분하지 않는다.** `sens projects` 로 `projectId`·`serviceId` 부터 대조한다.
 - **SENS 서브 계정 권한은 조회와 발송이 따로다.** 발송은 `Execute/sendMessage`(프로젝트 단위로 좁힐 수 있다),
   프로젝트 이름 해석은 `View/getProjectList`(좁힐 수 없다)가 필요하다. 목록 권한이 없으면 이름 대신 `serviceId` 를 준다.
 - **`sens mail-get --json` 에는 본문·수신자 주소·요청 IP 원문이 있다.** 로그나 이슈에 그대로 붙이지 않는다.

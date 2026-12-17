@@ -482,7 +482,7 @@ sens-mail-request-get	sens	implemented	sens mail-request-get	실호출 확인(20
 sens-mail-request-list	sens	implemented	sens mail-requests	실호출 확인(2026-12-17) — 봉투와 빈 목록, fieldErrors 까지. 발송 이력이 없어 원소 모양은 미확인. requestId·mailId·templateNo·dispatchType·sort 필터는 노출하지 않는다
 sens-project-create	sens	implemented	sens project-create	실계정에서 호출하지 않았다(쓰기). useMail 은 문서에 없는 필드라 mail= 을 줬을 때만 보내고 응답과 다르면 경고한다
 sens-project-delete	sens	implemented	sens project-rm	실계정에서 호출하지 않았다(쓰기). 성공은 204 빈 본문
-sens-project-get	sens	implemented	sens project-get	실호출 확인(2026-12-17) — 없는 projectId 는 404 가 아니라 403 Forbidden
+sens-project-get	sens	implemented	sens project-get	실호출 확인(2026-12-17) — 없는 projectId 는 404 가 아니라 403 Forbidden. 실패 본문은 개요 문서의 표(errors·errorMessage)가 아니라 예시(error·message)와 같다
 sens-project-list	sens	implemented	sens projects	실호출 확인(2026-12-17). 빈 계정은 []. 응답에 문서에 없는 useMail·mailService 가 있다
 sens-project-update	sens	implemented	sens project-update	실계정에서 호출하지 않았다(쓰기). PUT 이 빠진 사용 여부를 false 로 되돌려 현재 값을 읽어 채운다. 문서에 없는 useMail 도 현재 값이 있으면 싣는다
 sens-sms-attachment-create	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다

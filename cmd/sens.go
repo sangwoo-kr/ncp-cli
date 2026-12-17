@@ -57,7 +57,7 @@ func newSens(app *App) *cobra.Command {
 			describe: "프로젝트 생성 — 계정당 기본 1개이고 이름은 바꿀 수 없다. mail= 은 문서에 없는 필드라 결과의 mail 을 확인한다", min: 1, max: 5}, true),
 
 		sensProjectWrite(app, spec{line: "sens project-update <projectName|projectId> [desc=] [mail=on|off] [sms=on|off] [biz=on|off]",
-			describe: "프로젝트 설명·사용 서비스 변경 — 준 항목만 바꾼다", min: 2, max: 5}, false),
+			describe: "프로젝트 설명·사용 서비스 변경 — 나머지는 현재 값을 읽어 다시 보낸다. mail 은 문서에 없는 필드라 결과의 mail 을 확인한다", min: 2, max: 5}, false),
 
 		leaf(spec{line: "sens project-rm <projectName|projectId>", describe: "프로젝트 삭제 — 되돌릴 수 없다. 하위 메일·SMS·Biz Message 서비스도 함께 없어진다", min: 0, max: 1},
 			func(c *cobra.Command, args []string) error {
@@ -75,7 +75,7 @@ func newSens(app *App) *cobra.Command {
 			}),
 
 		withMail(spec{line: "sens mail-send <projectName|serviceId> <request.json|-> [body=<file|->]",
-			describe: "메일 발송 요청 — 되돌릴 수 없다. 요청은 sens-mail-request-create 바디 JSON, 본문은 body= 로 따로 줄 수 있다. 출력은 접수 결과일 뿐이고 발송 결과는 mail-request-get 으로 본다", min: 2, max: 3},
+			describe: "메일 발송 요청 — 되돌릴 수 없다. 요청은 sens-mail-request-create 바디 JSON, 본문은 body= 로 따로 줄 수 있다. 제목·본문의 ${이름} 은 parameters 에 값이 없으면 거절된다. 출력은 접수 결과일 뿐이고 발송 결과는 mail-request-get 으로 본다", min: 2, max: 3},
 			func(c *cobra.Command, m *api.SensMail, ref string, args []string) error {
 				body, err := readSensMail(c, args)
 				if err != nil {

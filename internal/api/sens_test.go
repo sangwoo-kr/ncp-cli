@@ -110,9 +110,9 @@ func TestSensErrorBodies(t *testing.T) {
 		want       string
 	}{
 		{"프로젝트", `{"status":403,"error":"Forbidden","message":"no access"}`, 403,
-			"API error — 403 / Forbidden / no access"},
+			"API error — 403 / Forbidden / no access — 권한이 없거나 projectId·serviceId 가 틀렸다"},
 		{"메일 detail", `{"error":{"errorCode":"Forbidden","message":"denied","detail":"No permission"}}`, 403,
-			"API error — Forbidden / denied / No permission"},
+			"API error — Forbidden / denied / No permission — 권한이 없거나 projectId·serviceId 가 틀렸다"},
 		{"메일 fieldErrors", `{"error":{"errorCode":"InvalidParameter","message":"invalid","fieldErrors":[{"field":"title","message":"too long"},{"field":"body","message":"empty"}]}}`, 400,
 			"API error — InvalidParameter / invalid / title: too long / body: empty"},
 		{"게이트웨이", `{"error":{"errorCode":"200","message":"Authentication Failed","details":"missing"}}`, 401,

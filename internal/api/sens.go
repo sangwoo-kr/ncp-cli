@@ -57,6 +57,10 @@ func (s *Sens) callObj(ctx context.Context, method, path string, body any) (map[
 
 func sensResult(r *Response) (any, error) {
 	if err := sensError(r); err != nil {
+		// 없는 projectId·serviceId 도 404 가 아니라 권한 오류로 온다(실호출 확인).
+		if r.Status == http.StatusForbidden {
+			return nil, fmt.Errorf("%w — 권한이 없거나 projectId·serviceId 가 틀렸다", err)
+		}
 		return nil, err
 	}
 	// 프로젝트 삭제의 성공은 204 + 빈 본문이다.
