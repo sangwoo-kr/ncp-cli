@@ -150,7 +150,27 @@ echo '{"name":"x"}' | ./ncp functions invoke handler -   # 25초 안에 안 끝�
 ./ncp object get my-bucket logs/a.txt .         # 디렉터리를 주면 키의 파일 이름으로 받는다 ('-' 는 stdout)
 tar czf - dist | ./ncp object put my-bucket dist.tgz -   # stdin 업로드 (같은 키는 덮어쓴다)
 ./ncp tracer list from=7d                       # 작업 내역 최신순 100건 — 더 있으면 끝 줄에 다음 페이지 명령 (보관 90일)
+./ncp sens projects                             # SENS 프로젝트와 메일 serviceId
+./ncp sens mail-send main request.json body=mail.html   # 메일 발송 요청 — 되돌릴 수 없다. 접수된 requestId 만 나온다
+./ncp sens mail-request-get main <requestId>    # 발송 상태와 상태별 건수
+./ncp sens mail-get main <requestId> <mailId>   # 수신자별 결과 코드
 ```
+
+`sens mail-send` 는 [발송 요청 바디](https://api.ncloud-docs.com/docs/sens-mail-request-create) JSON 을 파일이나
+stdin(`-`)으로 받는다. 모르는 필드는 거부하고, 메일 본문은 `body=<file|->` 로 따로 줄 수 있다.
+
+```json
+{
+  "senderAddress": "no-reply@example.com",
+  "title": "${name} 님께",
+  "recipients": [{ "address": "user@example.com", "parameters": { "name": "사용자" } }]
+}
+```
+
+- `${이름}` 은 `parameters` 값으로 치환되고, 값이 없으면 요청이 거절된다. `#{RECIPIENT_NAME}` 같은 태그는 NCP 가
+  채운다. `ncp` 는 둘 다 그대로 보낸다. 최종 내용에 태그가 남으면 `CONTENT_HAS_TAG_FORM` 으로 발송이 실패한다.
+- `202` 는 접수일 뿐이다. 결과는 `mail-request-get` 으로 확인한다.
+- 발신 도메인 등록과 SPF·DKIM 인증은 콘솔에서만 한다.
 
 전체 목록은 `./ncp`.
 

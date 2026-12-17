@@ -104,6 +104,18 @@ func valueOrStdin(c *cobra.Command, v string) (string, error) {
 	return readStdin(c.InOrStdin())
 }
 
+// readSource 는 파일 경로 또는 '-'(stdin) 의 내용이다. what 은 파일이 없을 때 에러의 주어다.
+func readSource(c *cobra.Command, what, src string) (string, error) {
+	if src == "-" {
+		return readStdin(c.InOrStdin())
+	}
+	b, err := os.ReadFile(src)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", fmt.Errorf("%s 파일 '%s' 없음", what, src)
+	}
+	return string(b), err
+}
+
 func readStdin(r io.Reader) (string, error) {
 	// TTY 면 입력이 오지 않는다. 사람에게는 멈춘 프롬프트, 에이전트에게는 원인이 안 보이는
 	// 타임아웃이 되므로 기다리지 않고 끊는다.

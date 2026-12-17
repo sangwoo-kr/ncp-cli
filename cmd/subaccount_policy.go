@@ -1,10 +1,8 @@
 package cmd
 
 import (
-	"errors"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -116,22 +114,11 @@ func policyCommands(app *App) []*cobra.Command {
 
 // readPolicyBody 는 파일 경로 또는 '-'(stdin) 에서 정책 JSON 을 읽는다.
 func readPolicyBody(c *cobra.Command, src string) (api.PolicyBody, error) {
-	if src == "-" {
-		s, err := readStdin(c.InOrStdin())
-		if err != nil {
-			return api.PolicyBody{}, err
-		}
-		return api.ParsePolicyBody(strings.NewReader(s))
-	}
-	f, err := os.Open(src)
+	s, err := readSource(c, "정책", src)
 	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return api.PolicyBody{}, fmt.Errorf("정책 파일 '%s' 없음", src)
-		}
 		return api.PolicyBody{}, err
 	}
-	defer f.Close()
-	return api.ParsePolicyBody(f)
+	return api.ParsePolicyBody(strings.NewReader(s))
 }
 
 type policyWriteResult struct {

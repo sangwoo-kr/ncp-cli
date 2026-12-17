@@ -4,10 +4,10 @@ description: >
   네이버 클라우드 플랫폼(NCP, ncloud) 리소스를 조회·조작할 때 aws CLI나 직접 서명한 REST 호출보다
   먼저 `ncp`(ncp-cli)를 쓰게 하는 스킬. VPC·ACG·서버·Cloud DB for PostgreSQL·Secret Manager·Global Edge·Sub
   Account·NKS·청구 비용·Cloud Insight·Cloud Log Analytics·Cloud Functions·Object Storage·Cloud Activity
-  Tracer(작업 내역)를 다루고, 계정(env 파일)·사이트(민간·공공)·리전 선택, 미구현 기능 판정, 쓰기 커맨드 확인
+  Tracer(작업 내역)·SENS(프로젝트·메일 발송)를 다루고, 계정(env 파일)·사이트(민간·공공)·리전 선택, 미구현 기능 판정, 쓰기 커맨드 확인
   절차, NCP 특유의 오류 해석을 담는다.
   "NCP 리소스 확인해", "ncloud 서버 목록", "ACG 규칙 봐줘", "NKS 클러스터 상태", "Object Storage 버킷 확인", "버킷에 파일 올려", "Cloud Functions 실행 이력",
-  "시크릿 값 확인", "엣지 퍼지", "NCP 비용", "서브 계정 권한", "누가 지웠는지 작업 내역", "ncp-cli", "check NCP resources",
+  "시크릿 값 확인", "엣지 퍼지", "NCP 비용", "서브 계정 권한", "누가 지웠는지 작업 내역", "SENS 메일 발송", "메일 발송 결과 확인", "ncp-cli", "check NCP resources",
   "naver cloud bucket", "ncloud cli" 등에서 트리거. NCP 작업 중 aws CLI·curl 서명 호출을 쓰려 할 때도
   트리거.
 ---
@@ -35,13 +35,13 @@ NCP 작업은 `ncp` 를 먼저 쓴다. Object Storage 는 S3 부분 호환이라
    무엇이 미구현인지는 레포의 `docs/api-coverage/coverage.tsv` 에서 `not-implemented`·`out-of-scope` 행으로 본다.
 5. **쓰기 커맨드는 확인 후 실행한다.** usage 설명이 추가·삭제·변경·실행·기동/정지인 커맨드
    (`acg rule-add`, `server stop`, `secret set`, `nks scale`, `edge purge`, `functions invoke`,
-   `object put`·`rm` 등)는 공유 상태를 바꾼다. 사용자가 그 동작을 지시하지 않았으면 대상과 영향을 말하고 묻는다.
+   `object put`·`rm`, `sens mail-send`·`project-rm` 등)는 공유 상태를 바꾼다. 사용자가 그 동작을 지시하지 않았으면 대상과 영향을 말하고 묻는다.
 
 ## Gotchas
 
 - **`401 This account is not allowed` 는 키와 사이트가 어긋난 것이다.** 공공 계정 env 파일에 `NCLOUD_SITE=gov` 가
   빠졌을 수 있다. env 파일은 사용자가 고치므로 그 사실을 알린다.
-- **공공에는 Secret Manager 가 없고, 공공 Cloud Functions 는 `KR` 만이다.** `ncp` 가 요청 전에 거부한다.
+- **공공에는 Secret Manager 와 SENS 메일이 없고, 공공 Cloud Functions 는 `KR` 만이다.** `ncp` 가 요청 전에 거부한다.
   다른 엔드포인트로 우회하지 않는다. 공공 Cloud Functions 는 Classic 플랫폼 전용이라 VPC 계정은
   `invalid platform type` 을 받는다 — 재시도로 풀리지 않는다.
 - **Object Storage `InvalidAccessKeyId` 는 키보다 리전부터 의심한다.** KR 에서 맞는 키가 SGN·JPN
@@ -59,6 +59,21 @@ NCP 작업은 `ncp` 를 먼저 쓴다. Object Storage 는 S3 부분 호환이라
   `page=` 만 올린다(`24h` 같은 상대값은 페이지마다 구간이 밀린다). 전체를 단정하기 전에 끝 줄을 읽는다.
 - **`--json` 에는 사람 출력이 감춘 비밀이 없다.** Cloud Functions 기본 파라미터는 `parameterKeys`(키 이름)로
   바뀌어 온다. 값이 필요하면 출처(Secret Manager 등)를 따로 조회한다.
+- **`sens mail-send` 성공은 접수일 뿐이고 되돌릴 수 없다.** 결과는 `sens mail-request-get`, 수신자별 원인은
+  `sens mail-get` 의 `sendResultCode` 로 본다. "접수 여부를 알 수 없다" 에러를 받으면 다시 보내지 말고
+  `sens mail-requests` 부터 확인한다. 발송 전에 수신자·발신 주소·건수를 사용자에게 보인다.
+- **메일의 `${이름}` 은 `parameters` 로 채우는 치환 변수, `#{이름}` 은 NCP 가 채우는 태그다.** 값이 없는 `${...}` 는
+  요청이 거절되고, 태그가 남으면 `CONTENT_HAS_TAG_FORM` 으로 실패한다. 셸에서 쓸 때는 작은따옴표나 `<<'EOF'` 로
+  감싼다 — 큰따옴표 안의 `${이름}` 은 셸이 먼저 빈 값으로 바꾼다.
+- **`SEND_BLOCK_ADDRESS` 는 앞선 영구 실패로 차단된 주소다.** 계정의 모든 프로젝트에 적용되고 기본 7일 유지된다.
+  해제는 콘솔에서만 된다. 없는 주소로 시험 발송하지 않는다.
+- **SENS 발신 도메인 등록과 SPF·DKIM 인증은 콘솔 작업이다.** API 가 없으니 사용자에게 안내한다.
+- **SENS 프로젝트를 만들거나 고친 뒤에는 `mail=` 값을 확인한다.** 생성·수정 문서에 `useMail` 이 없어 서버가 무시할 수
+  있다. stderr 에 `useMail` 경고가 뜨면 메일이 꺼졌을 수 있으니 `sens project-get` 으로 보고 콘솔에서 켜게 안내한다.
+- **SENS 의 403 은 권한 부족과 틀린 id 를 구분하지 않는다.** `sens projects` 로 `projectId`·`serviceId` 부터 대조한다.
+- **SENS 서브 계정 권한은 조회와 발송이 따로다.** 발송은 `Execute/sendMessage`(프로젝트 단위로 좁힐 수 있다),
+  프로젝트 이름 해석은 `View/getProjectList`(좁힐 수 없다)가 필요하다. 목록 권한이 없으면 이름 대신 `serviceId` 를 준다.
+- **`sens mail-get --json` 에는 본문·수신자 주소·요청 IP 원문이 있다.** 로그나 이슈에 그대로 붙이지 않는다.
 - **`object get <b> <k> -` 는 원문을 stdout 으로 흘린다.** `--json` 과 함께 쓸 수 없다.
 
 ## 고칠 곳이 보이면

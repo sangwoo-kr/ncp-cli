@@ -13,3 +13,4 @@ pg	ncloud.apigw.ntruss.com	database-vpostgresql-	ncp pg — Cloud DB for Postgre
 functions	cloudfunctions.apigw.ntruss.com	compute-cloudfunctions	ncp functions — 리전이 host prefix 다(sg-·jp-). 같은 host 에 v2.0(/api/v2)과 v2.1(/ncf/api/v2)이 있고 v2.1 만 구현한다
 object		storage-objectstorage,common-objectstorageapi-	ncp object — S3 호환 API 라 요청 예시에 curl 이 없어 host 를 알 수 없고 slug 로만 판정한다
 tracer	cloudactivitytracer.apigw.ntruss.com	management-cloudactivitytracer	ncp tracer — API 가 작업 내역 조회 하나뿐이다. 개요·릴리스노트 페이지는 slug 로 잡히는 doc 이다
+sens	sens.apigw.ntruss.com	sens-	ncp sens — 프로젝트와 메일만 구현한다. 옛 Cloud Outbound Mailer(mail.apigw.ntruss.com) API 는 이관된 프로젝트만 한시로 쓸 수 있어 추적하지 않는다. 개요·릴리스노트 페이지는 slug 로 잡히는 doc 이다

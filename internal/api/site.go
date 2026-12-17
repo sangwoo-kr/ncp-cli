@@ -54,10 +54,12 @@ type siteProfile struct {
 	// Secret Manager 기본 엔드포인트. "" 은 이 사이트에 없다는 뜻이고, 그때는
 	// NCP_SECRETMANAGER_ENDPOINT 를 줘도 거부한다.
 	secretManager string
+	// SENS 메일 API 의 base path. "" 은 이 사이트의 SENS 에 메일이 없다는 뜻이다 — 프로젝트 API 는 있다.
+	sensMail string
 }
 
 type apigwHosts struct {
-	ncloud, billing, insight, logs, subAccount, nks, edge, tracer string
+	ncloud, billing, insight, logs, subAccount, nks, edge, tracer, sens string
 }
 
 // scope 는 SigV4 credential scope 의 리전 이름이다. NCP 가 검증하지 않는다고 문서에 적혀 있지만
@@ -133,6 +135,7 @@ var sites = []Site{
 			nks:        "https://nks.apigw.ntruss.com",
 			edge:       "https://edge.apigw.ntruss.com",
 			tracer:     "https://cloudactivitytracer.apigw.ntruss.com",
+			sens:       "https://sens.apigw.ntruss.com",
 		},
 		nksBase:      regionTable[string]{{"KR", "/vnks/v2"}, {"SGN", "/vnks/sgn-v2"}, {"JPN", "/vnks/jpn-v2"}},
 		nksAuthGuide: "https://guide.ncloud-docs.com/docs/k8s-iam-auth-kubeconfig",
@@ -159,6 +162,7 @@ var sites = []Site{
 		// 전역 키를 선택할 수 없으므로 격리 키(`ocapi-kr`)가 기본이다. 전역 키로 만든 레거시 시크릿이
 		// 있으면 NCP_SECRETMANAGER_ENDPOINT 로 `https://secretmanager.apigw.ntruss.com` 을 준다.
 		secretManager: "https://ocapi-kr.ncloud.com/secretmanager",
+		sensMail:      "/mail/v2",
 	}},
 	{&siteProfile{
 		name: "gov",
@@ -171,6 +175,7 @@ var sites = []Site{
 			nks:        "https://nks.apigw.gov-ntruss.com",
 			edge:       "https://edge.apigw.gov-ntruss.com",
 			tracer:     "https://cloudactivitytracer.apigw.gov-ntruss.com",
+			sens:       "https://sens.apigw.gov-ntruss.com",
 		},
 		nksBase: regionTable[string]{{"KR", "/vnks/v2"}, {"KRS", "/vnks/krs-v2"}},
 		// 공공 안내 문서는 ncp-iam-authenticator 에 NCLOUD_API_GW 로 공공 게이트웨이를 주라고 한다.

@@ -76,9 +76,9 @@ URL 이라 근사치를 쓰면 조용한 401 이 되므로, `internal/api/sign.g
 | 공통 API (VPC, Server, ACG 등) | `https://ncloud.apigw.ntruss.com` | 서비스 전용 host 없음 |
 | Cloud DB for PostgreSQL | `https://ncloud.apigw.ntruss.com` | 공통 API host 에 `/vpostgresql/v2/` prefix. 목록 API 원소는 엔진 버전·도메인·백업 설정이 빠진 요약이라 상세 조회를 따로 부른다. 사용자 추가·변경은 비밀번호를 쿼리스트링으로 보낸다 — 전송 에러(`*url.Error`)가 URL 을 실으므로 에러에서 지운다 |
 | Cloud Functions | `https://cloudfunctions.apigw.ntruss.com` | 싱가포르 `sg-`, 일본 `jp-` prefix. 같은 host 에 v2.0(`/api/v2`)과 v2.1(`/ncf/api/v2`)이 있고 v2.1 만 쓴다. 실행 API 는 액션이 끝날 때까지 응답을 붙잡으므로(기본 60초) `timeout=25000` 으로 Client 타임아웃보다 먼저 놓게 한다 |
-| SENS (SMS/Push) | `https://sens.apigw.ntruss.com` | |
+| SENS | `https://sens.apigw.ntruss.com` | 프로젝트(`/common/v2`)와 메일(`/mail/v2`)만 구현한다. 실패 본문이 둘로 갈린다 — §응답 봉투. 메일 경로의 `serviceId`(`ncp:mail:<리전>:<번호>:<프로젝트 이름>`)는 `:` 를 인코딩하지 않은 채 서명하고 보낸다(실호출로 서명 통과 확인). 프로젝트 조회 응답의 `useMail`·`mailService` 는 문서에 없다. 프로젝트 수정(PUT)은 빠진 `useSms`·`useKkoBizMsg` 를 `false` 로 되돌린다. 없는 프로젝트·권한 없는 `serviceId` 는 404 가 아니라 403 이다. 발송의 202 는 접수일 뿐이고, 요청 조회는 종료 상태 전까지 폴링 간격을 `retry-after` 헤더로 준다(이 CLI 는 읽지 않는다) |
 | Geolocation | `https://geolocation.apigw.ntruss.com` | |
-| Cloud Outbound Mailer | `https://mail.apigw.ntruss.com` | |
+| Cloud Outbound Mailer | `https://mail.apigw.ntruss.com` | 2026-09-17 SENS 로 통합됐다. 이관된 프로젝트만 12개월 동안 쓸 수 있어 구현하지 않는다 |
 | Global Edge (CDN) | `https://edge.apigw.ntruss.com` | 응답 봉투가 `{ code, message, result }` — 성공은 `code: '0000'` |
 | Sub Account | `https://subaccount.apigw.ntruss.com` | 응답이 래퍼 없는 REST — 실패는 `{ errorCode, message }`, 변이는 `{ success, ... }`. External Access 는 별도 host (`externalaccess.apigw.ntruss.com`) |
 | NKS (Kubernetes Service) | `https://nks.apigw.ntruss.com` | 리전이 host 가 아니라 **URI path 에 박힌다** — KR `/vnks/v2`, 싱가포르 `/vnks/sgn-v2`, 일본 `/vnks/jpn-v2`. 응답은 래퍼 없는 REST |
@@ -113,6 +113,7 @@ Secret Manager 는 **엔드포인트가 틀려도 401 이 아니라 200 + 빈 �
 | Cloud Log Analytics | `{ code, message, result }` — 성공은 `code: 0` | `code != 0` (400 으로도 온다 — **HTTP 검사보다 먼저**) |
 | Cloud Functions | `{ content }` — 목록은 배열이거나 `content.{actions,triggers,activations}` | 없음 — 4xx + 공통 `error` 봉투라 `checkEnvelope()` 로 충분하다 |
 | Cloud Activity Tracer | 래퍼 없음. `{ page, size, itemCount, hasMore, items }` + 문서에 없는 `totalElements`·`totalPages` | 없음 — 4xx + 공통 `error` 봉투(`errorCode` 가 숫자)라 `checkEnvelope()` 로 충분하다 |
+| SENS | 래퍼 없음. 프로젝트 목록은 맨몸 배열, 삭제는 204 빈 본문. 메일 목록은 `{ requests \| mails, totalElements, totalPages, pageNo, pageSize }` | 프로젝트는 4xx + `{ status, error: "<이름>", message }` 로 `error` 가 **문자열**이라 `gatewayError()` 에 안 잡힌다(**HTTP 검사보다 먼저**). 메일은 공통 `error` 봉투지만 상세가 `details` 가 아니라 `detail`·`fieldErrors` 다 |
 | Object Storage | XML. 루트 원소를 벗겨 객체로 바꾼다 — 값은 전부 문자열(`Size` 도), 속성은 `@이름`(ACL 의 `@type`), 목록 원소(`Contents`·`CommonPrefixes`·`Bucket`·`Grant`·`Upload` 등)는 하나여도 배열이고 비어도 `[]` 다 | 2xx 가 아니면 `<Error><Code>` (§S3) |
 
 **검사 순서가 계약이다.** NCP 는 200 본문에도 `error` 를 실어 보내고, 4xx 일 때도 본문 `error` 가
@@ -137,6 +138,8 @@ Secret Manager 는 **엔드포인트가 틀려도 401 이 아니라 200 + 빈 �
 | Server 목록 (서버 · ACG · NIC · 로그인 키) | `pageNo=1` (`pageSize=1000`) | 짧은 페이지. `pageNo=0` 은 문서와 달리 ACG·NIC 은 빈 페이지, 서버·로그인 키는 1 과 같다. 서버 목록의 `totalRows` 는 페이지 건수다 |
 | Cloud Functions 실행 이력 | `pageNo=1` (`pageSize=50`). 최신순이고 cron 하나로도 한 달에 수만 건이라 첫 페이지만 받는다 | - (첫 페이지와 `totalCount` 만 본다) |
 | Cloud Activity Tracer | 바디 `page=0` (`size` ≤100). 최신순이고 한 달에 수천 건이라 페이지를 모으지 않는다 — 다음 페이지 명령을 절대 시각 구간으로 찍는다 | `hasMore == false` |
+| SENS 프로젝트 | `pageIndex=0` (`pageSize=100`). 응답에 전체 건수가 없다 | 짧은 페이지 |
+| SENS 발송 요청·메일 | `pageNo=0` (`pageSize` 1~1000, 기본 10). 최신순이고 페이지를 모으지 않는다 — 다음 페이지 명령을 절대 시각 구간으로 찍는다 | `pageNo + 1 >= totalPages` |
 | Object Storage 오브젝트 목록 | `marker` 없이 시작 (`max-keys=1000`). 페이지를 자동으로 모으지 않는다 — 다음 페이지는 `NextMarker` 를 인자로 다시 부른다 | `IsTruncated == "false"`. `NextMarker` 가 없으면 마지막 키·prefix 가 다음 시작점이다 |
 | PostgreSQL 서버 로그 | 페이징하지 않는다 — `pageNo` 없이 부르면 전량이 온다. 주면 **0-base** (`pageNo=1` 은 둘째 페이지) | - |
 
@@ -207,13 +210,14 @@ not allowed` 다. 그래서 사이트는 키와 같은 env 파일의 `NCLOUD_SIT
 
 | 축 | 민간 | 공공 |
 |---|---|---|
-| apigw host | `<sub>.apigw.ntruss.com` | `<sub>.apigw.gov-ntruss.com` — ncloud·billingapi·cw·cloudloganalytics·cloudfunctions·subaccount·nks·edge·cloudactivitytracer 전부 |
+| apigw host | `<sub>.apigw.ntruss.com` | `<sub>.apigw.gov-ntruss.com` — ncloud·billingapi·cw·cloudloganalytics·cloudfunctions·subaccount·nks·edge·cloudactivitytracer·sens 전부 |
 | 리전 | `KR` `SGN` `JPN` `USWN` `DEN` | `KR`(수도권) `KRS`(남부권) |
 | NKS base path | `KR` `/vnks/v2`, `SGN` `/vnks/sgn-v2`, `JPN` `/vnks/jpn-v2` | `KR` `/vnks/v2`, `KRS` `/vnks/krs-v2` |
 | Cloud Log Analytics 리전 세그먼트 | `kr` `sgn` `jpn` `uswn` `den` | `kr` `krs` |
 | Object Storage | §S3 표 | `KR` `https://kr.object.gov-ncloudstorage.com` scope `gov-standard`, `KRS` `https://krs.object.gov-ncloudstorage.com` scope `gov2-standard` |
 | Cloud Functions | 리전별 host, `/ncf/api/v2`, `?platform=vpc` | host 하나(`cloudfunctions.apigw.gov-ntruss.com`), `/api/v2`, platform 파라미터 없음, `KR` 만, 플랫폼은 Classic 만([사양](https://guide-gov.ncloud-docs.com/docs/cloudfunctions-spec)). Classic 을 쓰지 않는 계정은 platform 값과 무관하게 `422 80031 / Please try again later. / invalid platform type` 을 받는다(실호출) — `ncp` 가 원인을 덧붙인다. 액션 목록 원소는 `type` 대신 `web`(bool)을 주고 상세에 `vpc` 가 없다 |
 | Secret Manager | `ocapi-kr` 기본 | 없다. `NCP_SECRETMANAGER_ENDPOINT` 를 줘도 요청 전에 거부한다 |
+| SENS | 프로젝트, 메일(`/mail/v2`) | 프로젝트만. 메일 문서가 공공 인덱스에 없고 게이트웨이도 `/mail/v2` 에 404 다(2026-12-17 무인증 요청). [통합 안내](https://guide-gov.ncloud-docs.com/docs/sens-integrationguide)가 적은 통합 예정일이 같은 날이라 열릴 수 있다 — 401 로 바뀌면 `site.go` 의 gov `sensMail` 을 채운다 |
 | kubeconfig 인증 안내 | guide 문서 | [guide-gov 문서](https://guide-gov.ncloud-docs.com/docs/k8s-iam-auth-kubeconfig) — ncp-iam-authenticator 에 `NCLOUD_API_GW=https://ncloud.apigw.gov-ntruss.com` 을 준다 |
 | 그 외 구현 API | | 메서드·URI·요청 파라미터·응답 필드가 같다 |
 

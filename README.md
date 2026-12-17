@@ -10,7 +10,7 @@ Across NCP services, every `*.apigw.ntruss.com` endpoint shares a single HMAC-SH
 
 ## Highlights
 
-- **14 NCP Services, 174+ Endpoints:** Covers `vpc`, `acg`, `server`, `pg` (Cloud DB for PostgreSQL), `secret` (Secret Manager), `edge` (Global Edge), `subaccount`, `nks` (Kubernetes Service), `billing`, `insight` (Cloud Insight), `logs` (Cloud Log Analytics), `functions` (Cloud Functions), `object` (Object Storage), and `tracer` (Cloud Activity Tracer).
+- **15 NCP Services, 184+ Endpoints:** Covers `vpc`, `acg`, `server`, `pg` (Cloud DB for PostgreSQL), `secret` (Secret Manager), `edge` (Global Edge), `subaccount`, `nks` (Kubernetes Service), `billing`, `insight` (Cloud Insight), `logs` (Cloud Log Analytics), `functions` (Cloud Functions), `object` (Object Storage), `tracer` (Cloud Activity Tracer), and `sens` (Simple & Easy Notification Service: projects and mail).
 - **Commercial & Government Sites:** Switch between `public` and `gov` gateways via `NCLOUD_SITE=public|gov` with centralized site/region routing (`internal/api/site.go`).
 - **Scriptable & Safe by Default:** Structured `--json` output on stdout (warnings/errors on stderr), stdin (`-`) piping for secrets so credentials never leak into `argv` or shell history, and automatic secret redaction across both human and `--json` payloads.
 - **Audited API Coverage:** `docs/api-coverage/` tracks implementation status across tracked NCP services, with an offline summary tool (`tools/apicheck`).
@@ -138,7 +138,25 @@ echo '{"name":"x"}' | ./ncp functions invoke handler -
 ./ncp object get my-bucket logs/a.txt .         # download to directory or '-' for stdout
 tar czf - dist | ./ncp object put my-bucket dist.tgz -
 ./ncp tracer list from=7d                       # recent 100 Cloud Activity Tracer records (90-day retention)
+./ncp sens projects                             # SENS projects and their mail serviceId
+./ncp sens mail-send main request.json body=mail.html   # irreversible; prints the accepted requestId only
+./ncp sens mail-request-get main <requestId>    # delivery status and per-status counts
+./ncp sens mail-get main <requestId> <mailId>   # per-recipient result codes
 ```
+
+`sens mail-send` takes the [request body](https://api.ncloud-docs.com/docs/sens-mail-request-create) as JSON from a file or stdin (`-`). Unknown fields are rejected, and `body=<file|->` fills in the mail body:
+
+```json
+{
+  "senderAddress": "no-reply@example.com",
+  "title": "Hello ${name}",
+  "recipients": [{ "address": "user@example.com", "parameters": { "name": "User" } }]
+}
+```
+
+- `${key}` is filled from `parameters`; a missing key rejects the request. `#{RECIPIENT_NAME}`-style tags are filled by NCP. `ncp` sends both untouched. A tag left in the final content fails with `CONTENT_HAS_TAG_FORM`.
+- A `202` only means the request was accepted. Check the result with `mail-request-get`.
+- Sender domain registration and SPF/DKIM verification are console-only.
 
 Run `./ncp` with no arguments to see the complete command tree.
 

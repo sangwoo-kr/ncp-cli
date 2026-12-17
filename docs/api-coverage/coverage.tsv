@@ -460,6 +460,40 @@ secretmanager-update-secret-stage-value	secret	partial	secret set	ACTIVE 스테�
 secretmanager-updateprotectionkey	secret	not-implemented		
 secretmanager-updatesecretmemo	secret	implemented	secret memo	
 secretmanager-updatesecretvalue	secret	out-of-scope		요청 바디에 없는 스테이지를 삭제한다. previous(롤백 자산)와 pending(진행 중인 교체 상태)이 날아가므로 스테이지 단위 API 를 쓴다
+sens-alimtalk-get	sens	out-of-scope		알림톡 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-alimtalk-kakao-channel-get	sens	out-of-scope		알림톡 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-alimtalk-list	sens	out-of-scope		알림톡 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-alimtalk-reservation-delete	sens	out-of-scope		알림톡 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-alimtalk-reservation-status-get	sens	out-of-scope		알림톡 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-alimtalk-send	sens	out-of-scope		알림톡 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-alimtalk-template-get	sens	out-of-scope		알림톡 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-get	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-image-create	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-image-delete	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-image-get	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-image-list	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-list	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-send	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-brandmessage-template-list	sens	out-of-scope		브랜드 메시지 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-mail-get	sens	implemented	sens mail-get	실호출 확인(2026-12-17) — 없는 requestId 의 404 만. 발송 이력이 없어 성공 응답은 미확인. 본문은 사람 출력에서 크기만 찍고 --json 에 원문을 둔다
+sens-mail-list	sens	implemented	sens mails	실호출 확인(2026-12-17) — 없는 requestId 의 404 만. 발송 이력이 없어 성공 응답은 미확인. mailId·sort 필터는 노출하지 않는다
+sens-mail-request-create	sens	implemented	sens mail-send	실계정에서 호출하지 않았다(발송). 접수는 202. x-ncp-lang 헤더는 보내지 않는다
+sens-mail-request-get	sens	implemented	sens mail-request-get	실호출 확인(2026-12-17) — 없는 requestId 의 404 만. 발송 이력이 없어 성공 응답은 미확인. 폴링 간격인 retry-after 응답 헤더는 쓰지 않는다
+sens-mail-request-list	sens	implemented	sens mail-requests	실호출 확인(2026-12-17) — 봉투와 빈 목록, fieldErrors 까지. 발송 이력이 없어 원소 모양은 미확인. requestId·mailId·templateNo·dispatchType·sort 필터는 노출하지 않는다
+sens-project-create	sens	implemented	sens project-create	실계정에서 호출하지 않았다(쓰기). useMail 은 문서에 없는 필드라 mail= 을 줬을 때만 보내고 응답과 다르면 경고한다
+sens-project-delete	sens	implemented	sens project-rm	실계정에서 호출하지 않았다(쓰기). 성공은 204 빈 본문
+sens-project-get	sens	implemented	sens project-get	실호출 확인(2026-12-17) — 없는 projectId 는 404 가 아니라 403 Forbidden. 실패 본문은 개요 문서의 표(errors·errorMessage)가 아니라 예시(error·message)와 같다
+sens-project-list	sens	implemented	sens projects	실호출 확인(2026-12-17). 빈 계정은 []. 응답에 문서에 없는 useMail·mailService 가 있다
+sens-project-update	sens	implemented	sens project-update	실계정에서 호출하지 않았다(쓰기). PUT 이 빠진 사용 여부를 false 로 되돌려 현재 값을 읽어 채운다. 문서에 없는 useMail 도 현재 값이 있으면 싣는다
+sens-sms-attachment-create	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-get	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-list	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-reservation-delete	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-reservation-status-get	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-send	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-unsubscribe-create	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-unsubscribe-delete	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
+sens-sms-unsubscribe-list	sens	out-of-scope		SMS 는 지금 쓰는 곳이 없어 메일과 프로젝트만 붙였다 — 필요해지면 같은 host·서명으로 더할 수 있다
 storage-objectstorage-abortmultipartupload	object	not-implemented		
 storage-objectstorage-completemultipartupload	object	not-implemented		
 storage-objectstorage-copyobject	object	not-implemented		
