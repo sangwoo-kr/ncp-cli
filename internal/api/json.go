@@ -6,7 +6,12 @@
 
 package api
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+)
 
 // At 은 경로를 따라간 값이다. 중간이 객체가 아니거나 키가 없으면 nil 이다.
 func At(m map[string]any, path ...string) any {
@@ -119,4 +124,20 @@ func StrList(m map[string]any, path ...string) []string {
 		out = append(out, AsStr(e))
 	}
 	return out
+}
+
+// decodeStrict 는 사용자가 쓴 요청 JSON 을 구조체로 읽는다. 모르는 필드를 거부한다 — 구조체 디코딩은
+// 오타 필드를 조용히 버리고, 그 필드가 빠진 변이는 의도와 다른 내용으로 성공한다. what 은 에러의 주어다.
+func decodeStrict(r io.Reader, what string, v any) error {
+	dec := json.NewDecoder(r)
+	dec.DisallowUnknownFields()
+	// 숫자를 입력 그대로 보낸다 — float64 를 거치면 2^53 을 넘는 정수가 바뀐다.
+	dec.UseNumber()
+	if err := dec.Decode(v); err != nil {
+		return fmt.Errorf("%s JSON 을 읽을 수 없다: %w", what, err)
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return errors.New(what + " JSON 뒤에 다른 내용이 있다 — 객체 하나만 둔다")
+	}
+	return nil
 }

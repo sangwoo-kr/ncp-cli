@@ -100,6 +100,8 @@ func (h *harness) logs(region string) *Logs   { return &Logs{c: h.c, host: h.srv
 func (h *harness) pg(region string) *PG       { return &PG{c: h.c, host: h.srv.URL, region: region} }
 func (h *harness) functions() *Functions      { return &Functions{c: h.c, host: h.srv.URL} }
 func (h *harness) tracer() *Tracer            { return &Tracer{c: h.c, host: h.srv.URL} }
+func (h *harness) sens() *Sens                { return &Sens{c: h.c, host: h.srv.URL} }
+func (h *harness) sensMail() *SensMail        { return &SensMail{Sens: h.sens(), base: "/mail/v2"} }
 
 // tails 는 기록된 요청을 "METHOD path" 목록으로 준다.
 func (h *harness) tails() []string {

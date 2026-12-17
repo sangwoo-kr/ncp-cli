@@ -44,6 +44,7 @@ func TestNewClientRequiresSite(t *testing.T) {
 // 비어도 되는 칸. 나머지 칸이 비면 그 사이트의 요청이 빈 host 나 빈 리전 표로 나간다.
 var optionalSiteFields = map[string]bool{
 	"secretManager":          true, // 사이트에 없는 서비스
+	"sensMail":               true, // SENS 에 메일이 없는 사이트
 	"functions.platform":     true, // platform 파라미터를 보내지 않는 사이트
 	"functions.platformNote": true, // 플랫폼 불일치를 실측하지 못한 사이트
 }
@@ -152,6 +153,18 @@ var siteCalls = map[string]func(ctx context.Context, c *Client, region string) e
 		_, err := NewTracer(c).Activities(ctx, TracerQuery{Size: TracerPageSize})
 		return err
 	},
+	"sens": func(ctx context.Context, c *Client, _ string) error {
+		_, err := NewSens(c).Projects(ctx)
+		return err
+	},
+	"sens mail": func(ctx context.Context, c *Client, _ string) error {
+		m, err := NewSensMail(c)
+		if err != nil {
+			return err
+		}
+		_, err = m.RequestStatus(ctx, "ncp:mail:kr:1:main", "r-1")
+		return err
+	},
 	"functions": func(ctx context.Context, c *Client, region string) error {
 		fn, err := NewFunctions(c, region)
 		if err != nil {
@@ -230,6 +243,12 @@ func TestSiteRequestURLs(t *testing.T) {
 			want: "POST https://cloudactivitytracer.apigw.ntruss.com/api/v1/activities"},
 		{call: "tracer", site: govSite,
 			want: "POST https://cloudactivitytracer.apigw.gov-ntruss.com/api/v1/activities"},
+		{call: "sens", site: publicSite,
+			want: "GET https://sens.apigw.ntruss.com/common/v2/projects?pageSize=100&pageIndex=0"},
+		{call: "sens", site: govSite,
+			want: "GET https://sens.apigw.gov-ntruss.com/common/v2/projects?pageSize=100&pageIndex=0"},
+		{call: "sens mail", site: publicSite,
+			want: "GET https://sens.apigw.ntruss.com/mail/v2/services/ncp:mail:kr:1:main/requests/r-1"},
 		{call: "functions", site: publicSite, region: "JPN",
 			want: "GET https://jp-cloudfunctions.apigw.ntruss.com/ncf/api/v2/packages?platform=vpc"},
 		{call: "functions invoke", site: publicSite, region: "KR",
@@ -298,6 +317,7 @@ func TestGovRefusesBeforeRequest(t *testing.T) {
 	c, rec := recordingClient(t, govSite)
 	for _, tc := range []struct{ call, region, want string }{
 		{"secret", "", "Secret Manager 는 gov 사이트에 없다"},
+		{"sens mail", "", "SENS 메일 API 는 gov 사이트에 없다"},
 		{"functions", "KRS", "Cloud Functions 미지원 리전 'KRS' — 지원: KR"},
 		{"nks", "SGN", "NKS 미지원 리전 'SGN' — 지원: KR, KRS"},
 		{"logs", "SGN", "Cloud Log Analytics 미지원 리전 'SGN' — 지원: kr, krs"},

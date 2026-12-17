@@ -13,7 +13,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -488,22 +487,12 @@ func (s *SubAccount) DeletePolicy(ctx context.Context, id string) error {
 	return err
 }
 
-// ParsePolicyBody 는 정책 JSON 을 요청 바디 구조체로 읽는다. 모르는 필드를 거부한다 —
-// 구조체 디코딩은 오타 필드(`resourceNrn`, `conditon`)를 조용히 버리는데, condition 이 빠진
+// ParsePolicyBody 는 모르는 필드를 거부한다 — 오타(`resourceNrn`, `conditon`)로 condition 이 빠진
 // 정책은 의도보다 넓은 권한으로 생성까지 성공한다.
 func ParsePolicyBody(r io.Reader) (PolicyBody, error) {
-	dec := json.NewDecoder(r)
-	dec.DisallowUnknownFields()
-	// condition 값의 숫자를 입력 그대로 보낸다 — float64 를 거치면 2^53 을 넘는 정수가 바뀐다.
-	dec.UseNumber()
 	var b PolicyBody
-	if err := dec.Decode(&b); err != nil {
-		return PolicyBody{}, fmt.Errorf("정책 JSON 을 읽을 수 없다: %w", err)
-	}
-	if _, err := dec.Token(); err != io.EOF {
-		return PolicyBody{}, errors.New("정책 JSON 뒤에 다른 내용이 있다 — 객체 하나만 둔다")
-	}
-	return b, nil
+	err := decodeStrict(r, "정책", &b)
+	return b, err
 }
 
 // PolicyBody 는 정책 생성 요청 바디다 (createpolicy §요청 바디).

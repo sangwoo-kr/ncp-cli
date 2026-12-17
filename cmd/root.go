@@ -83,6 +83,7 @@ func newRoot() *cobra.Command {
 		newFunctions(app),
 		newObject(app),
 		newTracer(app),
+		newSens(app),
 	)
 	return root
 }
